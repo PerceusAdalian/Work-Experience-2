@@ -27,21 +27,22 @@ export default function CustomersPage() {
   const [sortKey, setSortKey] = useState('company')
   const [editing, setEditing] = useState(null)
 
-  async function load() {
-    setLoading(true)
-    setError(null)
-    try {
-      const data = await api.get('/api/customers')
-      setRows(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
   useEffect(() => {
+    let cancelled = false
+    async function load() {
+      setLoading(true)
+      setError(null)
+      try {
+        const data = await api.get('/api/customers')
+        if (!cancelled) setRows(data)
+      } catch (err) {
+        if (!cancelled) setError(err.message)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
     load()
+    return () => { cancelled = true }
   }, [api])
 
   const visible = rows
@@ -117,7 +118,16 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} />}
+      {editing && (
+        <PlanEditorDialog
+          customer={editing}
+          api={api}
+          onClose={() => setEditing(null)}
+          onSaved={(updated) =>
+            setRows((prev) => prev.map((r) => (r.id === updated.id ? updated : r)))
+          }
+        />
+      )}
     </div>
   )
 }
