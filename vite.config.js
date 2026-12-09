@@ -7,13 +7,4 @@ export default defineConfig({
     port: 5173,
     open: false,
   },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          dates: ['moment-timezone'],
-        },
-      },
-    },
-  },
 })
