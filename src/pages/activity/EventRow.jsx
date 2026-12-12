@@ -52,14 +52,13 @@ function initialsFor(name) {
     .join('')
 }
 
-// Highlights the actor's name inside the message so it reads as "who did what".
 function splitMessage(message, actor) {
   const index = message.indexOf(actor)
   if (index !== 0) return [null, message]
   return [actor, message.slice(actor.length)]
 }
 
-export default function EventRow({ event, compact }) {
+function EventRow({ event, compact }) {
   const date = new Date(event.timestamp)
   const meta = describeType(event.type)
   const [actor, rest] = splitMessage(event.message, event.actor)
@@ -90,3 +89,5 @@ export default function EventRow({ event, compact }) {
     </li>
   )
 }
+
+export default React.memo(EventRow)
