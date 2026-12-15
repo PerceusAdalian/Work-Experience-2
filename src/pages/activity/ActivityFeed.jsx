@@ -1,7 +1,9 @@
-import React, { useDeferredValue, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import EventRow from './EventRow'
 import EmptyState from '../../components/EmptyState'
 import { TableSkeleton } from '../../components/Skeleton'
+
+const SEARCH_DELAY_MS = 250
 
 const ActivityList = React.memo(function ActivityList({ events, compact, total }) {
   if (events.length === 0) {
@@ -24,9 +26,16 @@ const ActivityList = React.memo(function ActivityList({ events, compact, total }
 
 export default function ActivityFeed({ events, type, loading, compact, children }) {
   const [query, setQuery] = useState('')
-  const deferredQuery = useDeferredValue(query)
-  const needle = deferredQuery.trim().toLowerCase()
-  
+  const [appliedQuery, setAppliedQuery] = useState('')
+
+  // Apply the search a beat after the last keystroke rather than on every one.
+  useEffect(() => {
+    const timer = setTimeout(() => setAppliedQuery(query), SEARCH_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [query])
+
+  const needle = appliedQuery.trim().toLowerCase()
+
   const filtered = useMemo(
     () =>
       events.filter((event) => {
